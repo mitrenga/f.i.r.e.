@@ -12,6 +12,9 @@
     'There is nothing to install and nothing to download — just open the page and play. '.
     'Please enable JavaScript to start the game.</p>'.
     '<p><a href="about">More about F.I.R.E. and this remake</a></p>';
+  $appOpenGraph = [
+    'image' => 'images/poster.png',
+  ];
   $appJsonLd = [
     'genre' => 'Shooter',
     'isBasedOn' => [

@@ -280,7 +280,8 @@ export class AudioManager extends AbstractAudioManager {
       return this['tape'+tape[1]+'Sound'](sampleRate, level, Number(tape[2]));
     }
     if (sound == 'keyboardSound') {
-      return ZXMachineSounds.keyClick(sampleRate, level);
+      // the keys of the 128K's editor, where LOAD TAPE types its command
+      return ZXMachineSounds.keyClick128(sampleRate, level);
     }
     return false;
   } // audioData

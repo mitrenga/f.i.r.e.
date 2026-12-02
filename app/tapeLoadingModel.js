@@ -3,13 +3,16 @@ const { BorderEntity } = await import('./borderEntity.js?ver='+window.srcVersion
 const { ZXVideoRAMEntity } = await import('./svision/js/platform/canvas2D/zx/zxVideoRAMEntity.js?ver='+window.srcVersion);
 const { ArnoldLoader } = await import('./arnoldLoader.js?ver='+window.srcVersion);
 const { ScreenUnpacker } = await import('./screenUnpacker.js?ver='+window.srcVersion);
+const { ZX128EditorEntity } = await import('./svision/js/platform/canvas2D/zx/zx128EditorEntity.js?ver='+window.srcVersion);
 const { TextEntity } = await import('./svision/js/platform/canvas2D/textEntity.js?ver='+window.srcVersion);
 const { ZXColor } = await import('./svision/js/platform/canvas2D/zx/zxColor.js?ver='+window.srcVersion);
 // begin code
 
 /**
- * Loading from tape, the way the original does it: `LOAD ""` typed on the ZX
- * keyboard, then the six blocks of the F.I.R.E. tape in its own order and
+ * Loading from tape, the way the original does it on the Spectrum 128:
+ * `load ""` typed letter by letter in the editor of 128 BASIC (the flashing
+ * block of the cursor in the top left corner, the black bar `128 BASIC`
+ * with its stripes near the bottom — ZX128EditorEntity), then the six blocks of the F.I.R.E. tape in its own order and
  * timing, and what its loader shows meanwhile.
  *
  * ★ **What the screen shows is measured** (tools/traceloading.py, the
@@ -55,7 +58,10 @@ export class TapeLoadingModel extends AbstractModel {
 
     this.inputLineEntity = null;
     this.commandPhase = 0;
-    this.command = ['K', 'LOAD L', 'LOAD "L', 'LOAD ""L', ''];
+    // what is typed into the editor of 128 BASIC, a key at a time; ENTER
+    // after it clears the screen and the tape starts
+    this.command = 'load ""';
+    this.editorEntity = null;
     this.programNameEntity = null;
     this.screenEntity = null;
     this.app.stack.flashState = false;
@@ -123,7 +129,12 @@ export class TapeLoadingModel extends AbstractModel {
     this.borderEntity.bkColor = ZXColor.white;
     this.desktopEntity.bkColor = ZXColor.white;
 
-    this.inputLineEntity = new TextEntity(this.desktopEntity, this.app.fonts.zxFonts8x8Mono, 0, 23*8, 32*8, 8, '© 1982 Sinclair Research Ltd', ZXColor.black, false, {align: 'left'});
+    // the editor of 128 BASIC, where the command is typed
+    this.editorEntity = new ZX128EditorEntity(this.desktopEntity, this.app.fonts.zxFonts8x8Mono);
+    this.desktopEntity.addEntity(this.editorEntity);
+
+    // the bottom line, for the reports (BREAK, missing data)
+    this.inputLineEntity = new TextEntity(this.desktopEntity, this.app.fonts.zxFonts8x8Mono, 0, 23*8, 32*8, 8, '', ZXColor.black, false, {align: 'left'});
     this.desktopEntity.addEntity(this.inputLineEntity);
 
     // ★ row 1, black on white ($38): `Program: F.I.R.E.` (tools/traceloading.py,
@@ -279,20 +290,16 @@ export class TapeLoadingModel extends AbstractModel {
         return true;
 
       case 'updateCommand':
-        this.inputLineEntity.options.align = 'left';
-        this.inputLineEntity.fonts = this.app.fonts.zxFonts8x8Mono;
-        this.inputLineEntity.options.animationMode = 'flashReverseColors';
-        this.inputLineEntity.setText(this.command[this.commandPhase]);
-        this.inputLineEntity.options.flashMask = '';
-        if (this.command[this.commandPhase].length > 0) {
-          this.inputLineEntity.options.flashMask = this.inputLineEntity.options.flashMask.padStart(this.command[this.commandPhase].length-1, ' ')+'#';
-        }
-        this.commandPhase++;
+        // a key at a time; after the last one ENTER, which clears the
+        // editor away and starts the tape
         this.sendEvent(0, {id: 'playSound', bus: 'tape', sound: 'keyboardSound', options: false});
         if (this.commandPhase < this.command.length) {
-          this.sendEvent(800, {id: 'updateCommand'});
+          this.commandPhase++;
+          this.editorEntity.setText(this.command.substring(0, this.commandPhase));
+          this.sendEvent(this.commandPhase < this.command.length ? TapeLoadingModel.KEY_TYPE_MS : TapeLoadingModel.KEY_ENTER_MS, {id: 'updateCommand'});
         } else {
-          this.inputLineEntity.hide = true;
+          this.editorEntity.destroy();
+          this.editorEntity = null;
           this.tapePhase = 0;
           this.nextStep();
         }
@@ -549,3 +556,6 @@ TapeLoadingModel.PROTECTION_MS = 860;
 TapeLoadingModel.REVEAL_MS = 400;
 /** how long the end of the tape waits for a key before the menu comes back by itself, in ms */
 TapeLoadingModel.KEY_MS = 10000;
+/** between the keys of the command typed into the editor, and before its ENTER, in ms */
+TapeLoadingModel.KEY_TYPE_MS = 300;
+TapeLoadingModel.KEY_ENTER_MS = 800;

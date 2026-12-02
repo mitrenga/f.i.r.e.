@@ -140,7 +140,9 @@ export class GameModel extends AbstractModel {
     // R-058, developer mode only: `?devImmortal=1` is the original's cheat
     // (`($FFFB)` = `$63`: no death — and no score), `?devLevel=2` starts the
     // script of the levels at a later level (1-4)
-    var immortal = String(Tool.devParam('devImmortal', '0')) === '1';
+    // — and so is the cheat a player switched on as in the original, by
+    // redefining the keys to R, O, B (MenuModel.checkCheat)
+    var immortal = this.app.cheat || String(Tool.devParam('devImmortal', '0')) === '1';
     var level = Number(Tool.devParam('devLevel', 1));
     var start = levels && levels.levels && levels.levels[level-1] ? levels.levels[level-1] : undefined;
     this.app.startWorkerSession({headless: false, lives: this.app.lives, seed: seed,

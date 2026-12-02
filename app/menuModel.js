@@ -406,6 +406,32 @@ export class MenuModel extends AbstractModel {
   } // openDialog
 
   /**
+   * ★ The original's cheat (`$E961`): after the keys have been redefined
+   * (`R` of its menu) the first three are compared with `R`, `O`, `B` — left,
+   * right, up; down, FIRE and SELECT do not matter (`ROBOTA`, `ROBERT`).
+   * When they are, the cheat is switched — on, or off again — and the
+   * border goes yellow for five frames. With the cheat on a hit only says
+   * `YOU'D BE KILLED NOW!` and no points are counted.
+   *
+   * The remake's redefining is the remap dialog of SETTINGS: this looks at
+   * every one that goes, and takes the keyboard's that was finished (all
+   * six keys in, which is when it saves them).
+   * @param {AbstractEntity} entity - An entity being destroyed.
+   */
+  checkCheat(entity) {
+    if (entity.id != 'RemapKeysEntity' || !entity.options || entity.options.device != 'keyboard'
+        || entity.position !== entity.options.keys.length) {
+      return;
+    }
+    var keys = this.app.controls.keyboard;
+    if (keys.left == 'R' && keys.right == 'O' && keys.up == 'B') {
+      this.app.cheat = !this.app.cheat;
+      this.borderEntity.bkColor = ZXColor.yellow;
+      this.sendEvent(MenuModel.CHEAT_BORDER_MS, {id: 'cheatBorder'});
+    }
+  } // checkCheat
+
+  /**
    * Opens a dialog from the menu in the remake's frame round the whole
    * desktop, as ABOUT GAME has it (FramedDialogEntity), in place of
    * svision's window.
@@ -446,6 +472,13 @@ export class MenuModel extends AbstractModel {
   handleEvent(event) {
     if (event.id == 'destroy' && event.entity === this.dialogEntity) {
       this.dialogEntity = null;
+    }
+    if (event.id == 'destroy' && event.entity) {
+      this.checkCheat(event.entity);
+    }
+    if (event.id == 'cheatBorder') {
+      this.borderEntity.bkColor = ZXColor.black;
+      return true;
     }
     // the dialogs send it when a volume or the name changed: the labels are
     // read again, and their values coloured again
@@ -600,3 +633,5 @@ MenuModel.MESSAGE_WIPE = 0x64;
 MenuModel.MESSAGE_CELLS = 21;
 /** the most interrupts of the scrolling message stepped in one pass of the loop */
 MenuModel.MAX_STEPS = 10;
+/** ★ `$E961`: the border is yellow for five frames when the cheat is switched */
+MenuModel.CHEAT_BORDER_MS = 100;

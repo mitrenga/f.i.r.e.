@@ -69,6 +69,10 @@ export class GameApp extends AbstractApp {
     // one switch, SOUNDS in the pause menu (pauseGameEntity.js) and in the
     // main menu; there is no key for it
     this.muted = {sounds: false};
+    // ★ the original's cheat (`$E961`, `($FFFB)`): no death and no score. It
+    // is switched as in the original, by redefining the keys to R, O, B
+    // (menuModel.js), and lasts until the page is loaded again
+    this.cheat = false;
 
     // ★ The game prints with **its own font** (`$F5CF`, the glyphs at
     // `$6C60 + 8 × code`), which comes with data/screen.json and is drawn

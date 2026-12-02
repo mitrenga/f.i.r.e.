@@ -48,7 +48,6 @@ a jako první si berou `app/svision/tools/nodeEnv.mjs` (R-001).
 | `tracesound.py` | **zvuk AY originálu zápis po zápisu** (porty `$FFFD` / `$BFFD`) s událostmi kolem: start skladby, ticho, krok přehrávače + jeho proměnné, žádost průchodu o efekt, závora; běhy `menu`, `over`, `pause` a běhy `tracerules.py` na 128K (snímky sedí na `rules_*.json`) → `build/ref/sound_*.{json,bin}` |
 | `matchsound.mjs` | **akceptace M6**: `app/ayPlayer.js` proti tomu – přehrávač sám (zápisy a proměnné po každém kroku) a zvuk hry přes worker (`effect`, `sound`, `latch` snímků → `AyPlayer.pass`); k tomu kam až čte ROM a po kolika krocích se skladby opakují |
 | `runworker.mjs` | worker bez prohlížeče: protokol, hodiny, scéna M2, střelba M3, pravidla M4 a části nezávislé na náhodě proti záznamu originálu |
-| `mkicons.py` | prozatímní ikony aplikace z loga |
 
 Celá M1 od kazety:
 

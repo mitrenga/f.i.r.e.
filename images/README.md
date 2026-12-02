@@ -8,5 +8,12 @@
 
 `poster.png` is also the Open Graph image of `index.php`.
 
-`app-icon.svg` and the PNG set are provisional, made from the game's logo by
-`../tools/mkicons.py`.
+`app-icon.svg` (supplied by the operator 2026-12-02) is the game's `FIRE`
+logo as vector paths along its pixel grid, centred on a dark grey 1024 × 1024
+canvas. The PNG set and the favicon are made from it by the library's tools,
+run in this directory:
+
+- `../app/svision/tools/make-app-icons` — `app-icon.svg` → PNG set
+  (192, 256, 512, 1024, 1980), needs `rsvg-convert`
+- `../app/svision/tools/make-favicon` — `favicon.ico`, copied to the
+  project root (`../favicon.ico`) as well

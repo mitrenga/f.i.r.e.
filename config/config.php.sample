@@ -1,0 +1,6 @@
+<?php
+
+  $dbHostname = 'localhost';
+  $dbName = 'fire';
+  $dbUser = 'your-user-name';
+  $dbPassword = 'your-password';

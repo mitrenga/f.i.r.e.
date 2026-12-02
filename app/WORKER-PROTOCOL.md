@@ -98,10 +98,11 @@ ROM** (`$0500 + semínko` a ukazatel `($FB38)` po `$0001`–`$2FFF`). Na 128K
 je to ROM 1, která se od ROM 48K v tom rozsahu liší ve 20 bajtech. Worker
 je dostane v `init` jako `rom` (pole nebo `Uint8Array` indexované adresou);
 `tools/matchphysics.mjs` mu dává ROM stroje, na kterém běžel záznam, a hra
-pak sedí na originál. ? **Aplikace `rom` zatím neposílá** – odkud je remake
-vezme, je otevřené rozhodnutí (`../CHAT.md`); worker pak čte náhradní
-tabulku (`romByte`): hvězdy a vzor pruhu nejsou posloupnost originálu, ale
-stejné semínko dá stejnou hru.
+pak sedí na originál. **Aplikace `rom` neposílá** (operátor 2026-12-02:
+kopii ROM kvůli náhodě remake nenese – rozdíl hráč nepozná); worker pak čte
+náhradní tabulku (`romByte`): hvězdy, vzor pruhu, směr náhodných střel
+a barva bliknutí při zásahu bosse nejsou posloupnost originálu, ale stejné
+semínko dá stejnou hru.
 
 ★ Šum laseru bere originál z registru `R` (`$F908`); worker ho bere
 z vlastního generátoru mimo hru (`noiseByte`, `../ZADANI.md` §10) – hra na

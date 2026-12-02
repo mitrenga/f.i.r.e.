@@ -50,9 +50,12 @@
  * ★ **The generator reads the ROM.** `$FB3A` walks the bytes of the
  * Spectrum's ROM (on the 128K the 48 BASIC ROM, which differs from the 48K's
  * own in 20 bytes of the range). `init` brings them as `rom`; without them
- * a stand-in is used (romByte) and the stars and the ground are not the
- * original's sequence — where the remake takes the bytes from is the
- * operator's decision (CHAT.md).
+ * a stand-in is used (romByte). **The game plays with the stand-in**
+ * (operator 2026-12-02): chance decides only the stars, the pattern of the
+ * ground, the direction of one kind of the enemies' shots and the colour of
+ * the flash of a boss hit, and a player cannot tell the two sequences apart
+ * — so the remake carries no copy of the ROM for it. The tools give the
+ * worker the real ROM and measure with it.
  */
 
 // ★ a pass is two frames of the 128K: 2 × 70 908 T at 3.5469 MHz = 39.98 ms;
@@ -177,9 +180,10 @@ function reset() {
 // ---------------------------------------------------------------- randomness
 
 /**
- * A byte of the Spectrum's ROM — the original's table of randomness. ? When
- * `init` brought no ROM, a stand-in: deterministic, so a seed still gives
- * one game, but not the original's sequence (CHAT.md).
+ * A byte of the Spectrum's ROM — the original's table of randomness. When
+ * `init` brought no ROM (the game itself, see above), a stand-in:
+ * deterministic, so a seed still gives one game, but not the original's
+ * sequence.
  * @param {number} address - `$0001`-`$2FFF`.
  * @returns {number} A byte.
  */

@@ -1,0 +1,112 @@
+{
+ "blocks": [
+  {
+   "block": 1,
+   "flag": 0,
+   "length": 19,
+   "pauseMs": 1000,
+   "pilot": 2168,
+   "pilotPulses": 8063,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "header": true,
+   "type": "Program",
+   "name": "F.I.R.E.  ",
+   "dataLength": 2165,
+   "param1": 0,
+   "bytes": "0000462e492e522e452e202075080000750818",
+   "durationMs": 5091
+  },
+  {
+   "block": 2,
+   "flag": 255,
+   "length": 2167,
+   "pauseMs": 1000,
+   "pilot": 2168,
+   "pilotPulses": 3223,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "durationMs": 14442
+  },
+  {
+   "block": 3,
+   "flag": 0,
+   "length": 19,
+   "pauseMs": 1000,
+   "pilot": 2168,
+   "pilotPulses": 8063,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "header": true,
+   "type": "Bytes",
+   "name": "SCREEN    ",
+   "dataLength": 4940,
+   "param1": 28350,
+   "bytes": "000353435245454e202020204c13be6e018001",
+   "durationMs": 5092
+  },
+  {
+   "block": 4,
+   "flag": 255,
+   "length": 4942,
+   "pauseMs": 1000,
+   "pilot": 2168,
+   "pilotPulses": 3223,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "durationMs": 35069
+  },
+  {
+   "block": 5,
+   "flag": 0,
+   "length": 19,
+   "pauseMs": 1000,
+   "pilot": 2168,
+   "pilotPulses": 8063,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "header": true,
+   "type": "Bytes",
+   "name": "FIRE CODE ",
+   "dataLength": 38736,
+   "param1": 25000,
+   "bytes": "00034649524520434f4445205097a861008098",
+   "durationMs": 5092
+  },
+  {
+   "block": 6,
+   "flag": 255,
+   "length": 38738,
+   "pauseMs": 1000,
+   "pilot": 2168,
+   "pilotPulses": 3223,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "durationMs": 229269
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "lives": 3,
+ "keys": [
+  {
+   "action": "left",
+   "mask": 2,
+   "port": 251,
+   "key": "W"
+  },
+  {
+   "action": "right",
+   "mask": 4,
+   "port": 251,
+   "key": "E"
+  },
+  {
+   "action": "up",
+   "mask": 16,
+   "port": 251,
+   "key": "T"
+  },
+  {
+   "action": "down",
+   "mask": 8,
+   "port": 251,
+   "key": "R"
+  },
+  {
+   "action": "fire",
+   "mask": 16,
+   "port": 223,
+   "key": "Y"
+  },
+  {
+   "action": "select",
+   "mask": 1,
+   "port": 127,
+   "key": "SPACE"
+  }
+ ],
+ "messages": {
+  "lives": [
+   "LAST LIFE REMAINING!!",
+   "TWO LIVES REMAINING",
+   "YOU HAVE 3 LIVES..."
+  ],
+  "bonuses": [
+   "SPEED-UP BONUS",
+   "MULTIPLE SHOTS",
+   "EXTRA LASER",
+   "SHIELD ACTIVATED"
+  ],
+  "shield": "SHIELD RUNNING OUT !",
+  "death": "AAARGH....!!!!",
+  "cheat": "YOU'D BE KILLED NOW!"
+ },
+ "topFive": [
+  {
+   "name": "FUX",
+   "score": 200000
+  },
+  {
+   "name": "TRC",
+   "score": 100000
+  },
+  {
+   "name": "PRC",
+   "score": 50000
+  },
+  {
+   "name": "CBX",
+   "score": 20000
+  },
+  {
+   "name": "LAB",
+   "score": 10000
+  }
+ ]
+}

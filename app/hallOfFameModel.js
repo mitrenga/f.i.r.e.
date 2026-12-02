@@ -32,14 +32,13 @@ export class HallOfFameModel extends AbstractModel {
     this.gameInfoEntity = null;
     this.titleEntity = null;
     this.subtitleEntity = null;
-    this.copyrightEntity = null;
     this.tableEntity = null;
     this.rowEntities = [];
     // the names, ticked from loopModel(): a name too long for its column ping-pongs
     this.nameEntities = [];
 
     // the table under the panel, all of its width: rows 3-21, the same frame
-    // as the about text (aboutModel.js), above the copyright line on row 23
+    // as the about text (aboutModel.js), above the empty row 23
     this.panelX = 0;
     this.panelY = 1*8;
     this.panelWidth = 32*8;

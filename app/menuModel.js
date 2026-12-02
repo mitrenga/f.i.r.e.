@@ -4,6 +4,7 @@ const { TextEntity } = await import('./svision/js/platform/canvas2D/textEntity.j
 const { ButtonEntity } = await import('./svision/js/platform/canvas2D/buttonEntity.js?ver='+window.srcVersion);
 const { MenuEntity } = await import('./svision/js/platform/canvas2D/menuEntity.js?ver='+window.srcVersion);
 const { ZXPlayerNameEntity } = await import('./svision/js/platform/canvas2D/zx/zxPlayerNameEntity.js?ver='+window.srcVersion);
+const { FramedDialogEntity } = await import('./framedDialogEntity.js?ver='+window.srcVersion);
 const { ZXVolumeEntity } = await import('./svision/js/platform/canvas2D/zx/zxVolumeEntity.js?ver='+window.srcVersion);
 const { ZXSettingsEntity } = await import('./svision/js/platform/canvas2D/zx/zxSettingsEntity.js?ver='+window.srcVersion);
 const { ZXWaitForAudioEventEntity } = await import('./svision/js/platform/canvas2D/zx/zxWaitForAudioEventEntity.js?ver='+window.srcVersion);
@@ -161,32 +162,33 @@ export class MenuModel extends AbstractModel {
       waitForAudioEvent: {frameColor: ZXColor.black, bkColor: ZXColor.brightYellow, theme: {penColor: ZXColor.black}}
     });
 
-    // the settings and the volume dialogs: the window from row 3 to row 22
-    // (24-176), the settings all the width of the desktop
+    // SETTINGS stands in the remake's frame (openFramedDialog), so the
+    // window's place and size do not apply. Its fonts are those of ABOUT
+    // GAME — the texts in the font of A Day in the Life, the buttons in the
+    // game's own. The contents keep 4 px from the frame; the remap dialog
+    // covers the whole inside of the frame (240 x 176), the list of gamepads
+    // drops where the contents put it
     this.settingsProperties = DialogTheme.mergeDeep(this.dialogProperties, {
-      y: 24,
-      height: 152,
-      x: 0,
-      width: 256,
       remapKeys: {
-        width: 256,
-        height: 152,
-        fonts: 'zxFonts8x8',
-        theme: {labelFont: 'zxFonts8x8', buttonFont: 'zxFonts8x8'}
+        x: -4,
+        y: -4,
+        width: 240,
+        height: 176,
+        fonts: 'gameFonts8x8',
+        theme: {labelFont: 'aboutFonts8x8', buttonFont: 'gameFonts8x8'}
       },
       selectingGamepad: {
         height: 106,
-        fonts: 'zxFonts8x8',
-        theme: {labelFont: 'zxFonts8x8'}
+        fonts: 'gameFonts8x8',
+        theme: {labelFont: 'aboutFonts8x8'}
       },
-      theme: {labelFont: 'zxFonts8x8'}
+      theme: {labelFont: 'aboutFonts8x8', buttonFont: 'gameFonts8x8'}
     });
+    // SOUNDS stands in the remake's frame (openFramedDialog), so the window's
+    // place and size do not apply; its fonts are those of ABOUT GAME — the
+    // texts in the font of A Day in the Life, the buttons in the game's own
     this.soundsProperties = DialogTheme.mergeDeep(this.dialogProperties, {
-      y: 24,
-      height: 152,
-      x: 8,
-      width: 240,
-      theme: {labelFont: 'zxFonts8x8'}
+      theme: {labelFont: 'aboutFonts8x8', buttonFont: 'gameFonts8x8', stepFont: 'gameFonts8x8'}
     });
     this.playerNameProperties = DialogTheme.mergeDeep(this.dialogProperties, {
       y: 24,
@@ -399,6 +401,19 @@ export class MenuModel extends AbstractModel {
   } // openDialog
 
   /**
+   * Opens a dialog from the menu in the remake's frame round the whole
+   * desktop, as ABOUT GAME has it (FramedDialogEntity), in place of
+   * svision's window.
+   * @param {string} title - The title in the edge of the frame.
+   * @param {Function} contentFactory - Called with the window, returns the contents entity.
+   */
+  openFramedDialog(title, contentFactory) {
+    var composer = this.screenEntity ? this.screenEntity.composer : null;
+    this.dialogEntity = new FramedDialogEntity(this.desktopEntity, 0, 0, this.desktopWidth, this.desktopHeight, title, composer, contentFactory);
+    this.desktopEntity.addModalEntity(this.dialogEntity);
+  } // openFramedDialog
+
+  /**
    * The version in the last cell of the right column: the version number, or UPGRADE ! in red when the
    * server has a newer one.
    */
@@ -464,11 +479,11 @@ export class MenuModel extends AbstractModel {
         return true;
 
       case 'setSounds':
-        this.openDialog('SOUNDS', (dialog) => new ZXVolumeEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, 'sounds', 'audioBusSoundsLevel', 'volumeSample', this.soundsProperties), this.soundsProperties);
+        this.openFramedDialog('SOUNDS', (dialog) => new ZXVolumeEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, 'sounds', 'audioBusSoundsLevel', 'volumeSample', this.soundsProperties));
         return true;
 
       case 'setSettings':
-        this.openDialog('SETTINGS', (dialog) => new ZXSettingsEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, this.app.controlsOptions, this.settingsProperties), this.settingsProperties);
+        this.openFramedDialog('SETTINGS', (dialog) => new ZXSettingsEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, this.app.controlsOptions, this.settingsProperties));
         return true;
 
       case 'startTapeLoading':

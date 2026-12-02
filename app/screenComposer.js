@@ -56,7 +56,19 @@ export class ScreenComposer {
       'E': ['###', '#..', '##.', '#..', '###'],
       'C': ['.##', '#..', '#..', '#..', '.##'],
       'G': ['.##', '#..', '#.#', '#.#', '.##'],
-      'M': ['#.#', '###', '###', '#.#', '#.#']
+      'M': ['#.#', '###', '###', '#.#', '#.#'],
+      // the remake's own, for the titles of its screens and dialogs
+      'B': ['##.', '#.#', '##.', '#.#', '##.'],
+      'O': ['.#.', '#.#', '#.#', '#.#', '.#.'],
+      'T': ['###', '.#.', '.#.', '.#.', '.#.'],
+      'I': ['###', '.#.', '.#.', '.#.', '###'],
+      'N': ['##.', '#.#', '#.#', '#.#', '#.#'],
+      'F': ['###', '#..', '##.', '#..', '#..'],
+      'Y': ['#.#', '#.#', '.#.', '.#.', '.#.'],
+      'D': ['##.', '#.#', '#.#', '#.#', '##.'],
+      'H': ['#.#', '#.#', '###', '#.#', '#.#'],
+      'L': ['#..', '#..', '#..', '#..', '###'],
+      'R': ['##.', '#.#', '##.', '#.#', '#.#']
     };
   } // LABEL_GLYPHS
 
@@ -212,7 +224,7 @@ export class ScreenComposer {
 
   /**
    * A **frame cut out of the panel's own**, for the remake's pause panel
-   * (pauseGameEntity.js): the panel's edge — its top row 17 with the label,
+   * and the frame of its screens and dialogs (pauseGameEntity.js, frameEntity.js): the panel's edge — its top row 17 with the label,
    * its bottom row 23 and its side columns 0 and 31, attribute `$05` —
    * shortened to `cols` x `rows` cells, and the panel's bright cyan inside
    * with the blue line round it (attribute `$4D`), without the fields.
@@ -221,7 +233,9 @@ export class ScreenComposer {
    * {@link ScreenComposer.FRAME_LEFT} columns come from the panel's left end
    * and the rest from its right end, so both corners and the shading towards
    * the right are the original's; the side columns are five cells high in
-   * the panel, and the top one is repeated when the frame is higher.
+   * the panel, and the top one is repeated when the frame is higher — but on
+   * the left of a frame of ten rows or more the chequered bottom cell is
+   * repeated instead, from the middle of the frame down.
    *
    * The title is cut into the top edge where the panel has
    * `PAUSE=CAPS+SPACE`, in the same letters 3x5 (LABEL_GLYPHS).
@@ -230,14 +244,21 @@ export class ScreenComposer {
    * @param {number} cols - The width in cells, the edge included.
    * @param {number} rows - The height in cells, the edge included.
    * @param {string} title - The title in the top edge.
+   * @param {number} [paper] - The attribute of a plain inside with an empty bitmap
+   *        (frameEntity.js: black); without it the panel's cyan with its blue line.
    */
-  frame(screen, cols, rows, title) {
+  frame(screen, cols, rows, title, paper) {
+    var plain = paper !== undefined;
     var panel = ScreenComposer.newScreen();
     ScreenUnpacker.apply(panel, this.panelWrites);
     var bitmap = (col, row, line) => ((row & 0x18) << 8) | (line << 8) | ((row & 7) << 5) | col;
     var attribute = (col, row) => 0x1800+row*32+col;
     var left = Math.min(ScreenComposer.FRAME_LEFT, cols-1);
     var inside = rows-2;
+    // where the chequered part of the left side starts (below); the pause
+    // panel is too low for it and keeps the panel's five cells as they are
+    var middle = rows >> 1;
+    var stretch = middle-3 >= 2;
     for (var row = 0; row < rows; row++) {
       // the panel's row this one is cut from
       var fromRow = 23;
@@ -246,23 +267,46 @@ export class ScreenComposer {
       } else if (row < rows-1) {
         fromRow = 18+Math.max(0, Math.min(4, row-1-(inside-5)));
       }
+      // the left side of a frame high enough: its chequered cell (the
+      // panel's row 22) repeated from the middle of the frame down, the
+      // panel's three cells that thin out into it right above the middle
+      var leftRow = fromRow;
+      var chequered = false;
+      if (stretch && row > 0 && row < rows-1) {
+        chequered = row >= middle;
+        leftRow = chequered ? 22 : Math.max(18, 21-(middle-1-row));
+      }
       for (var col = 0; col < cols; col++) {
         var edge = row === 0 || row === rows-1 || col === 0 || col === cols-1;
         var fromCol = col < left ? col : 32-cols+col;
+        var cellRow = col === 0 ? leftRow : fromRow;
         for (var line = 0; line < 8; line++) {
           var value;
           if (edge) {
-            value = panel[bitmap(fromCol, fromRow, line)];
+            value = panel[bitmap(fromCol, cellRow, line)];
+            // the top cell of the left side ends the diagonal of the corner
+            // with two dots; where the cell is repeated they are filled in
+            if (col === 0 && cellRow === 18 && row > 1 && line < 2) {
+              value = 0xFF;
+            }
+            // the chequered cell joins the cells above and below it with
+            // its first and last line; between its repeats the pattern of
+            // its lines 2-6 goes on
+            if (col === 0 && chequered) {
+              if (line === 0 && row > middle) { value = 0xD5; }
+              if (line === 7 && row < rows-2) { value = 0xAB; }
+            }
           } else {
             // the inside: ink all over, the blue line a pixel wide round it
-            value = 0xFF;
+            // — or nothing at all, in the colour asked for
+            value = plain ? 0 : 0xFF;
             if (col === 1) { value &= 0x7F; }
             if (col === cols-2) { value &= 0xFE; }
             if ((row === 1 && line === 0) || (row === rows-2 && line === 7)) { value = 0; }
           }
           screen[bitmap(col, row, line)] = value;
         }
-        screen[attribute(col, row)] = edge ? panel[attribute(fromCol, fromRow)] : 0x4D;
+        screen[attribute(col, row)] = edge ? panel[attribute(fromCol, cellRow)] : (plain ? paper : 0x4D);
       }
     }
     // the label: the original's filled in as far as the left end goes, and
@@ -274,7 +318,9 @@ export class ScreenComposer {
         screen[bitmap(x >> 3, 0, y)] &= ~(0x80 >> (x & 7));
       }
     };
-    var end = Math.min(left*8, 76);
+    // (a frame of the panel's full width keeps the whole of the panel's edge,
+    // so there the label is filled in to its end)
+    var end = cols >= 32 ? 76 : Math.min(left*8, 76);
     for (var y = 2; y <= 6; y++) {
       for (var x = 11; x < end; x++) {
         set(x, y, true);

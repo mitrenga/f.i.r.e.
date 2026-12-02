@@ -83,9 +83,21 @@ export class GameApp extends AbstractApp {
       // character as the original prints it. It has the ROM's glyphs until
       // data/screen.json brings the game's (setGameFont)
       gameFonts8x8: new ZXFonts8x8(this, false),
+      // the about text: the font of A Day in the Life, set proportionally
+      aboutFonts8x8: new ZXFonts8x8(this, true),
       fonts5x5: new Fonts5x5(this),
       fonts3x3: new Fonts3x3(this)
     };
+    // its letters are bold, so they stand a pixel apart (the ROM font's two
+    // would spread them), and a pixel is between the rows of a wrapped text
+    this.fonts.aboutFonts8x8.setFontsData(GameApp.ABOUT_FONT);
+    // the font has no š: its s with a caron in the two lines above it
+    this.fonts.aboutFonts8x8.addGlyphs('š', '28103860380C7800');
+    this.fonts.aboutFonts8x8.charsSpacing = 1;
+    this.fonts.aboutFonts8x8.lineSpacing = 1;
+    // a hard space: as wide as the normal one, but a row neither breaks at it
+    // nor stretches it when the text is justified
+    this.fonts.aboutFonts8x8.addSpace('▭', {width: 5, breaking: false, stretch: false});
     // Hard/short spaces live in the game (svision core fonts have the normal space only).
     this.fonts.fonts5x5.addSpace('␣', {width: 2, breaking: false, stretch: true});
 
@@ -380,13 +392,14 @@ export class GameApp extends AbstractApp {
     // ~/sw/zxfonts/upstream/ch8) instead — the player's name is the only
     // text with them. The game itself prints through ScreenComposer with
     // the original's bytes, so nothing measured changes.
-    this.fonts.gameFonts8x8.addGlyphs('abcdefghijklmnopqrstuvwxyz',
+    var small =
       '00007C047C647C000060607E66667E0000007C6060607C000004047C64647C0000007C647C607C00'+
       '007860706060600000007C4C4C7C0C3C0060607C646464000030003030303000000C000C0C0C2C3C'+
       '00606870786868000030303030303C000000ECD4D4D4C40000007C646464640000007C6464647C00'+
       '00007C64647C606000007C64647C040600007C6460606000000078607C047C000030783030343C00'+
       '0000646464647C000000C4C46C7838000000C4D4D4D4FC00000064683068640000006464647C047C'+
-      '00007C0C18707C00');
+      '00007C0C18707C00';
+    this.fonts.gameFonts8x8.addGlyphs('abcdefghijklmnopqrstuvwxyz', small);
     this.gameFontSet = true;
   } // setGameFont
 
@@ -471,3 +484,30 @@ export class GameApp extends AbstractApp {
   } // showErrorMessage
 
 } // GameApp
+
+/**
+ * The font of A Day in the Life (Micromega 1985), the 96 characters of the ZX
+ * font's base table (~/sw/zxfonts/upstream/ch8) — the about text is set in
+ * it, proportionally.
+ */
+GameApp.ABOUT_FONT =
+  '000000000000000000101010100010000024240000000000000000073FFFFFFF000000E0FCFFFFFF'+
+  '0062640810264600001028102A443A00000810000000000000040808080804000020101010102000'+
+  '000014083E081400000008083E0808000000000000080810000000003E0000000000000000181800'+
+  '0000020408102000003C666E76663C000018385818187E00003C66063C607E00003C660C06663C00'+
+  '000C1C2C6C7E0C00007E607C06663C00003C607C66663C00007E060C0C181800003C663C66663C00'+
+  '003C66663E063C000000001000001000000010000010102000000408100804000000003E003E0000'+
+  '0000100804081000003C420408000800003C4A565E403C00003C66667E666600007C667C66667C00'+
+  '003C626060623C000078646666647800007E607C60607E00007E607C60606000003C62606E663C00'+
+  '0066667E66666600007E181818187E000006060666663C0000646870686462000060606060607E00'+
+  '0082C6EEFED6C600006666766E666600003C666666663C00007C62627C606000003C6666666E3C02'+
+  '007C66667C666200003C603C06663C0000FE3030303030000066666666663C0000666666663C1800'+
+  '006666667E7E240000C66C38386CC60000C3663C1818180000FE0C183060FE00000000073FFFFFFF'+
+  '000000E0FCFFFFFF0070101010107000001038541010100000000000000000FF001C227820207E00'+
+  '0000380C3C6C3C000030303C36363C0000001C3030301C00000C0C3C6C6C3C000000386C78603C00'+
+  '001C30383030300000003C6C6C3C0C38006060786C6C6C000018003818183C00000C000C0C0C6C38'+
+  '00606870706864000030303030301C000000546A6A6A6A000000786C6C6C6C000000386C6C6C3800'+
+  '0000786C6C78606000003C6C6C3C0C0E00001C303030300000003860380C780000183C1818180C00'+
+  '00006C6C6C6C380000006C6C383810000000465656562C000000663C183C660000006C6C6C3C0C38'+
+  '00007E0C18307E00000E083008080E0000080808080808000070100C101070000014280000000000'+
+  '3C4299A1A199423C';

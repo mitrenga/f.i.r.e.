@@ -4,14 +4,17 @@ const { BorderEntity } = await import('./borderEntity.js?ver='+window.srcVersion
 const { TextEntity } = await import('./svision/js/platform/canvas2D/textEntity.js?ver='+window.srcVersion);
 const { ButtonEntity } = await import('./svision/js/platform/canvas2D/buttonEntity.js?ver='+window.srcVersion);
 const { ZXColor } = await import('./svision/js/platform/canvas2D/zx/zxColor.js?ver='+window.srcVersion);
+const { FrameEntity } = await import('./frameEntity.js?ver='+window.srcVersion);
+const { GameAreaEntity } = await import('./gameAreaEntity.js?ver='+window.srcVersion);
 // begin code
 
 /**
- * ABOUT GAME as a screen of its own: black, the about text and its buttons
- * all of its width in the proportional ROM font, the remake's line on the
- * bottom row. Silent like the menu.
+ * ABOUT GAME as a screen of its own: the remake's frame round the whole
+ * desktop with the title in its edge (frameEntity.js), the text in the font
+ * of A Day in the Life and the buttons in the game's own font on its black
+ * inside. Silent like the menu.
  *
- * The title bar keeps the dialog's counter: five clicks on it show the game
+ * The title keeps the dialog's counter: five clicks on it show the game
  * statistics from the server, five more the system information, five more the
  * text again. CLOSE (Escape, GamepadExit) goes back to the menu, MORE INFO
  * (Enter, GamepadOK) opens the about page.
@@ -26,20 +29,18 @@ export class AboutModel extends AbstractModel {
     this.gameInfoEntity = null;
     this.titleEntity = null;
     this.subtitleEntity = null;
-    this.copyrightEntity = null;
     this.aboutEntity = null;
 
-    // the about panel under the panel of the original's screen, all of its
-    // width: the title one empty row below the score row (row 3), one more
-    // empty row, the text from row 5, the buttons above the copyright
-    // line on row 23 — all of it in the proportional ROM font
-    this.panelX = 0;
-    this.panelY = 1*8;
-    this.panelWidth = 32*8;
-    this.panelHeight = 21*8;
-    this.panelBkColor = ZXColor.black;
+    // the frame is a cell wide all round; the panel is its inside
+    this.frameEntity = null;
+    this.composer = null;
+    this.title = 'ABOUT GAME';
+    this.panelX = 8;
+    this.panelY = 8;
+    this.panelWidth = 30*8;
+    this.panelHeight = 22*8;
 
-    this.aboutText = 'F.I.R.E. (Fast, Ingenious and Risky Elimination) is a remake of the 1988 ZX Spectrum ' +
+    this.aboutText = 'F.I.R.E. (Fast, Ingenious and Risky Elimination) is a remake of the 1988 ZX▭Spectrum ' +
                     'shoot \'em up by František Fuka (Fuxoft), in its 128K version.\n' +
                     'Fly through the waves of enemies, collect the bonuses they leave behind and turn them ' +
                     'into speed, multiple shots, a laser or a shield with SELECT.\n' +
@@ -61,7 +62,7 @@ export class AboutModel extends AbstractModel {
 
     // the data files: at once from localStorage, or from the server when
     // they are missing there (R-062)
-    this.loadDataFiles(['global'], (files, error) => this.initData(files, error));
+    this.loadDataFiles(['global', 'screen'], (files, error) => this.initData(files, error));
   } // init
 
   /**
@@ -77,24 +78,30 @@ export class AboutModel extends AbstractModel {
     if (!files) {
       this.app.showErrorMessage(error ? error.message : 'Game data could not be loaded.', 'restart');
     }
-    // the original's own menu screen: black with the panel on it
-    this.copyrightEntity = new TextEntity(this.desktopEntity, this.app.fonts.zxFonts8x8, 0, 23*8, this.desktopWidth, 8, this.app.copyright, ZXColor.white, false, {align: 'center'});
-    this.desktopEntity.addEntity(this.copyrightEntity);
-
-    this.aboutEntity = new AbstractEntity(this.desktopEntity, this.panelX, this.panelY, this.panelWidth, this.panelHeight, false, ZXColor.black);
-    this.desktopEntity.addEntity(this.aboutEntity);
     var w = this.panelWidth, h = this.panelHeight;
-    var fonts = this.app.fonts.zxFonts8x8;
-    this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, 0, 0, w, 8, 'ABOUT GAME', {id: 'clickLabel'}, [], ZXColor.brightRed, false, {align: 'center', member: 'titleBar', hoverColor: ZXColor.black, clickColor: ZXColor.black}));
-    this.aboutEntity.addEntity(new TextEntity(this.aboutEntity, fonts, 0, 2*8, w, h-5*8, this.aboutText, ZXColor.brightWhite, false, {align: 'justify', textWrap: true, member: 'aboutText'}));
+    var fonts = this.app.fonts.gameFonts8x8;
+    // the frame round the whole desktop (the composer brings the game's
+    // font with it)
+    this.composer = files ? GameAreaEntity.newComposer(this) : null;
+    this.frameEntity = new FrameEntity(this.desktopEntity, 0, 0, this.desktopWidth, this.desktopHeight, this.title, this.composer);
+    this.desktopEntity.addEntity(this.frameEntity);
+    // the title in the edge counts the clicks (clickLabel); it shows nothing itself
+    this.desktopEntity.addEntity(new ButtonEntity(this.desktopEntity, fonts, 8, 0, 72, 8, '', {id: 'clickLabel'}, [], false, false, {hoverColor: false, clickColor: false}));
+
+    this.aboutEntity = new AbstractEntity(this.desktopEntity, this.panelX, this.panelY, w, h, false, false);
+    this.desktopEntity.addEntity(this.aboutEntity);
     // the buttons as CANCEL / OK of the player name dialog draw them
-    // (PlayerNameEntity): the font's height plus 8, the text 4 px down, 2 px
-    // over the bottom edge
+    // (PlayerNameEntity): the font's height plus 8, the text 4 px down; 4 px
+    // from the blue line round the inside, as the text is. The text is the
+    // font of A Day in the Life set proportionally (gameApp.js) and ends above the buttons
     var buttonHeight = fonts.charsHeight+8;
-    var buttonY = h-buttonHeight-2;
+    var buttonY = h-buttonHeight-4;
     var topMargin = Math.floor((buttonHeight-fonts.charsHeight)/2);
-    this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, 0, buttonY, 76, buttonHeight, 'MORE INFO', {id: 'openAboutURL'}, ['Enter', 'GamepadOK'], ZXColor.brightWhite, ZXColor.green, {align: 'center', topMargin: topMargin}));
-    this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, w-52, buttonY, 52, buttonHeight, 'CLOSE', {id: 'closeAbout'}, ['Escape', 'GamepadExit'], ZXColor.brightWhite, ZXColor.blue, {align: 'center', topMargin: topMargin}));
+    // bright white on the black inside; the buttons in the panel's colours,
+    // bright yellow on a blue bar
+    this.aboutEntity.addEntity(new TextEntity(this.aboutEntity, this.app.fonts.aboutFonts8x8, 4, 5, w-8, buttonY-5-2, this.aboutText, ZXColor.brightWhite, false, {align: 'justify', textWrap: true, member: 'aboutText'}));
+    this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, 4, buttonY, 80, buttonHeight, 'MORE INFO', {id: 'openAboutURL'}, ['Enter', 'GamepadOK'], ZXColor.brightYellow, ZXColor.brightBlue, {align: 'center', topMargin: topMargin, cornerMask: AboutModel.BUTTON_CORNER}));
+    this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, w-4-48, buttonY, 48, buttonHeight, 'CLOSE', {id: 'closeAbout'}, ['Escape', 'GamepadExit'], ZXColor.brightYellow, ZXColor.brightBlue, {align: 'center', topMargin: topMargin, cornerMask: AboutModel.BUTTON_CORNER}));
 
     this.fetchData('stats.db', false, {});
 
@@ -102,6 +109,17 @@ export class AboutModel extends AbstractModel {
     this.app.stack.flashState = false;
     this.sendEvent(330, {id: 'changeFlashState'});
   } // initData
+
+  /**
+   * The title in the top left of the frame's edge.
+   * @param {string} title - Capitals of ScreenComposer.LABEL_GLYPHS.
+   */
+  setTitle(title) {
+    this.title = title;
+    if (this.frameEntity) {
+      this.frameEntity.setTitle(title);
+    }
+  } // setTitle
 
   setData(data) {
     this.statsText = '';
@@ -125,11 +143,11 @@ export class AboutModel extends AbstractModel {
   updateAbout() {
     switch (Math.floor(this.clickCounter/5)) {
       case 1:
-        this.sendEvent(0, {id: 'updateEntity', member: 'titleBar', text: 'GAME STATS'});
+        this.setTitle('GAME STATS');
         this.sendEvent(0, {id: 'updateEntity', member: 'aboutText', text: this.statsText});
         break;
       case 2:
-        this.sendEvent(0, {id: 'updateEntity', member: 'titleBar', text: 'SYSTEM INFO'});
+        this.setTitle('SYSTEM INFO');
         var ipLabelSeparator = ' ';
         if (window.clientIP.indexOf(':') >= 0) {
           ipLabelSeparator = '\n';
@@ -143,7 +161,7 @@ export class AboutModel extends AbstractModel {
         this.sendEvent(0, {id: 'updateEntity', member: 'aboutText', text: sysInfoText});
         break;
       default:
-        this.sendEvent(0, {id: 'updateEntity', member: 'titleBar', text: 'ABOUT GAME'});
+        this.setTitle('ABOUT GAME');
         this.sendEvent(0, {id: 'updateEntity', member: 'aboutText', text: this.aboutText});
         break;
     }
@@ -200,3 +218,6 @@ export class AboutModel extends AbstractModel {
   } // loopModel
 
 } // AboutModel
+
+/** the top left corner of the buttons, rounded (ButtonEntity cornerMask) */
+AboutModel.BUTTON_CORNER = ['---#', '-###', '-###', '####'];

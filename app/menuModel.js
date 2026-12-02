@@ -209,11 +209,15 @@ export class MenuModel extends AbstractModel {
     // interrupts have been stepped since
     this.scrollStart = false;
     this.scrollSteps = 0;
-    // what the message field of the panel says, in turns (changeMessage):
+    // what the message field of the panel says, in turns (stepMessage):
     // ★ the first is the original's own line (`$EBC4`), the others the
-    // remake's
-    this.messages = ['COPYRIGHT FUXOFT 1988', 'REMAKE BY L. MITRENGA', 'LICENCE CC BY-NC-SA'];
+    // remake's (`␣` and `⋅` are a narrow space and hyphen, GameAreaEntity.messageCells)
+    this.messages = ['COPYRIGHT FUXOFT 1988', 'REMAKE BY L. MITRENGA', 'LICENCE␣CC␣BY⋅NC⋅SA␣4.0'];
     this.message = 0;
+    // the passes of the message field: frames waiting for a pass, and the
+    // pass within the turn of the line
+    this.messageFrames = 0;
+    this.messagePass = 0;
   } // constructor
 
   newBorderEntity() {
@@ -253,8 +257,6 @@ export class MenuModel extends AbstractModel {
       this.screenEntity = new GameAreaEntity(this.desktopEntity, 0, 0, composer);
       this.desktopEntity.addEntity(this.screenEntity);
       this.screenEntity.showMenu();
-      this.screenEntity.setMessage(this.messages[this.message]);
-      this.sendEvent(MenuModel.MESSAGE_MS, {id: 'changeMessage'});
     } else {
       this.desktopEntity.addEntity(new TextEntity(this.desktopEntity, this.app.fonts.zxFonts8x8, 0, 2*8, this.desktopWidth, 8, 'F.I.R.E.', ZXColor.brightWhite, false, {align: 'center'}));
       this.desktopEntity.addEntity(new TextEntity(this.desktopEntity, this.app.fonts.fonts5x5, 8, 4*8, this.desktopWidth-16, 24,
@@ -488,14 +490,6 @@ export class MenuModel extends AbstractModel {
         }
         return true;
 
-      case 'changeMessage':
-        this.message = (this.message+1) % this.messages.length;
-        if (this.screenEntity) {
-          this.screenEntity.setMessage(this.messages[this.message]);
-        }
-        this.sendEvent(MenuModel.MESSAGE_MS, {id: 'changeMessage'});
-        return true;
-
       case 'changeFlashState':
         this.app.stack.flashState = !this.app.stack.flashState;
         this.sendEvent(330, {id: 'changeFlashState'});
@@ -530,7 +524,32 @@ export class MenuModel extends AbstractModel {
       this.scrollSteps = due;
     }
     this.screenEntity.stepMenu(steps);
+    // the message field goes by passes of the game's main loop, two frames each
+    this.messageFrames += steps;
+    while (this.messageFrames >= MenuModel.PASS_FRAMES) {
+      this.messageFrames -= MenuModel.PASS_FRAMES;
+      this.stepMessage();
+    }
   } // stepScroll
+
+  /**
+   * One pass of the message field of the panel, as the game runs it
+   * (★ `$F67F`): a line is typed a character a pass, at pass 100 its wiping
+   * starts, and when the field is empty the next line is typed.
+   */
+  stepMessage() {
+    if (this.messagePass == 0) {
+      this.screenEntity.typeMessage(this.messages[this.message]);
+    } else if (this.messagePass == MenuModel.MESSAGE_WIPE) {
+      this.screenEntity.wipeMessage();
+    }
+    this.screenEntity.stepMessage();
+    this.messagePass++;
+    if (this.messagePass > MenuModel.MESSAGE_WIPE+MenuModel.MESSAGE_CELLS) {
+      this.messagePass = 0;
+      this.message = (this.message+1) % this.messages.length;
+    }
+  } // stepMessage
 
   loopModel(timestamp) {
     super.loopModel(timestamp);
@@ -553,7 +572,11 @@ MenuModel.MENU_Y = 8*8+2;
 /** the items with a value in their label (menuItems) */
 MenuModel.ITEM_SOUNDS = 2;
 MenuModel.ITEM_PLAYER = 3;
-/** how long a line stays in the message field of the panel, in ms */
-MenuModel.MESSAGE_MS = 4000;
+/** ★ a pass of the game's main loop is two frames */
+MenuModel.PASS_FRAMES = 2;
+/** ★ `$F67F`: the pass at which the game starts wiping its message */
+MenuModel.MESSAGE_WIPE = 0x64;
+/** the cells of the message field */
+MenuModel.MESSAGE_CELLS = 21;
 /** the most interrupts of the scrolling message stepped in one pass of the loop */
 MenuModel.MAX_STEPS = 10;

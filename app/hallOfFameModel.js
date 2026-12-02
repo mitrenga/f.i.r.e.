@@ -4,13 +4,17 @@ const { BorderEntity } = await import('./borderEntity.js?ver='+window.srcVersion
 const { TextEntity } = await import('./svision/js/platform/canvas2D/textEntity.js?ver='+window.srcVersion);
 const { ButtonEntity } = await import('./svision/js/platform/canvas2D/buttonEntity.js?ver='+window.srcVersion);
 const { SlidingTextEntity } = await import('./svision/js/platform/canvas2D/slidingTextEntity.js?ver='+window.srcVersion);
+const { FrameEntity } = await import('./frameEntity.js?ver='+window.srcVersion);
+const { GameAreaEntity } = await import('./gameAreaEntity.js?ver='+window.srcVersion);
 const { ZXColor } = await import('./svision/js/platform/canvas2D/zx/zxColor.js?ver='+window.srcVersion);
 // begin code
 
 /**
- * HALL OF FAME as a screen of its own: black, the heading on row 1, ten
- * places below it in the proportional ROM font and CLOSE at the bottom.
- * Silent like the menu.
+ * HALL OF FAME as a screen of its own, in the look of ABOUT GAME: the
+ * remake's frame round the whole desktop with the title in its edge
+ * (frameEntity.js) and on its black inside ten places — the place, the
+ * player's name and the score at the right — in the font of A Day in the
+ * Life, with CLOSE in the game's own font at the bottom. Silent like the menu.
  *
  * ★ The original **has** a table — `TOP FIVE KILLERS`, five places with
  * three initials and nine digits, preset from `$C307` (data/global.json
@@ -37,15 +41,15 @@ export class HallOfFameModel extends AbstractModel {
     // the names, ticked from loopModel(): a name too long for its column ping-pongs
     this.nameEntities = [];
 
-    // the table under the panel, all of its width: rows 3-21, the same frame
-    // as the about text (aboutModel.js), above the empty row 23
-    this.panelX = 0;
-    this.panelY = 1*8;
-    this.panelWidth = 32*8;
+    // the frame is a cell wide all round; the table is its inside
+    this.frameEntity = null;
+    this.panelX = 8;
+    this.panelY = 8;
+    this.panelWidth = 30*8;
     this.panelHeight = 22*8;
 
     // ten places; db/hallOfFame.php returns as many
-    this.places = ['1ST', '2ND', '3RD', '4TH', '5TH', '6TH', '7TH', '8TH', '9TH', '10TH'];
+    this.places = ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.', '10.'];
   } // constructor
 
   newBorderEntity() {
@@ -61,7 +65,7 @@ export class HallOfFameModel extends AbstractModel {
 
     // the data files: at once from localStorage, or from the server when
     // they are missing there (R-062)
-    this.loadDataFiles(['global'], (files, error) => this.initData(files, error));
+    this.loadDataFiles(['global', 'screen'], (files, error) => this.initData(files, error));
   } // init
 
   /**
@@ -77,18 +81,19 @@ export class HallOfFameModel extends AbstractModel {
     if (!files) {
       this.app.showErrorMessage(error ? error.message : 'Game data could not be loaded.', 'restart');
     }
-    // the original's own menu screen: black with the panel on it
-    this.tableEntity = new AbstractEntity(this.desktopEntity, this.panelX, this.panelY, this.panelWidth, this.panelHeight, false, ZXColor.black);
+    // the frame round the whole desktop (the composer brings the game's
+    // font with it), the table on its inside
+    var composer = files ? GameAreaEntity.newComposer(this) : null;
+    this.frameEntity = new FrameEntity(this.desktopEntity, 0, 0, this.desktopWidth, this.desktopHeight, 'HALL OF FAME', composer);
+    this.desktopEntity.addEntity(this.frameEntity);
+    this.tableEntity = new AbstractEntity(this.desktopEntity, this.panelX, this.panelY, this.panelWidth, this.panelHeight, false, false);
     this.desktopEntity.addEntity(this.tableEntity);
     var w = this.panelWidth, h = this.panelHeight;
-    var fonts = this.app.fonts.zxFonts8x8;
-    // the heading bright red and centred, as ABOUT GAME is (aboutModel.js)
-    this.tableEntity.addEntity(new TextEntity(this.tableEntity, fonts, 0, 0, w, 8, 'HALL OF FAME', ZXColor.brightRed, false, {align: 'center'}));
-    // CLOSE as the buttons of the about screen and of the player name
-    // dialog: the font's height plus 8, the text 4 px down, 2 px over the
-    // bottom edge
+    // CLOSE as the buttons of the about screen: the game's font, its height
+    // plus 8, the text 4 px down, 4 px from the frame, the corners rounded
+    var fonts = this.app.fonts.gameFonts8x8;
     var buttonHeight = fonts.charsHeight+8;
-    this.tableEntity.addEntity(new ButtonEntity(this.tableEntity, fonts, w-52, h-buttonHeight-2, 52, buttonHeight, 'CLOSE', {id: 'closeHallOfFame'}, ['Enter', 'Escape', ' ', 'GamepadOK', 'GamepadExit'], ZXColor.brightWhite, ZXColor.blue, {align: 'center', topMargin: Math.floor((buttonHeight-fonts.charsHeight)/2)}));
+    this.tableEntity.addEntity(new ButtonEntity(this.tableEntity, fonts, w-4-48, h-buttonHeight-4, 48, buttonHeight, 'CLOSE', {id: 'closeHallOfFame'}, ['Enter', 'Escape', ' ', 'GamepadOK', 'GamepadExit'], ZXColor.brightYellow, ZXColor.brightBlue, {align: 'center', topMargin: Math.floor((buttonHeight-fonts.charsHeight)/2), cornerMask: FrameEntity.BUTTON_CORNER}));
 
     if (navigator.onLine) {
       this.fetchData('hallOfFame.db', false, {});
@@ -138,33 +143,35 @@ export class HallOfFameModel extends AbstractModel {
     this.rowEntities = [];
     this.nameEntities = [];
     var w = this.panelWidth, h = this.panelHeight;
-    var fonts = this.app.fonts.zxFonts8x8;
+    var fonts = this.app.fonts.aboutFonts8x8;
     // the places in pairs, from the top down in the colours of the panel —
-    // bright white, yellow, cyan — and 7TH to 10TH in plain white, on black;
-    // 4 px between the rows, from row 5 (2 rows below the heading)
+    // bright white, yellow, cyan — and 7. to 10. in plain white, on black;
+    // 6 px between the rows, the first a cell under the frame
     var colors = [ZXColor.brightWhite, ZXColor.brightWhite, ZXColor.brightYellow, ZXColor.brightYellow,
                   ZXColor.brightCyan, ZXColor.brightCyan, ZXColor.white, ZXColor.white, ZXColor.white, ZXColor.white];
+    // the columns, 4 px from the frame on either side: the place flush
+    // right in 24 px, the name from the left in 120 px — fifteen of the
+    // font's widest letters — and the score flush right at the right edge
+    // in 72 px, at least seven digits of it
+    var c = HallOfFameModel.COLUMNS;
     for (var i = 0; i < this.places.length; i++) {
-      var y = 3*8+i*12;
+      var y = 8+i*14;
       var row = rows[i];
       var color = colors[i];
-      // place right-aligned in 32 px, the score right-aligned in the next
-      // 56 px, the name flush right in what is left of the width
-      var place = new TextEntity(this.tableEntity, fonts, 0, y, 32, 8, this.places[i], color, false, {align: 'right'});
+      var place = new TextEntity(this.tableEntity, fonts, c.placeX, y, c.placeWidth, 8, this.places[i], color, false, {align: 'right'});
       this.tableEntity.addEntity(place);
       this.rowEntities.push(place);
-      var score = new TextEntity(this.tableEntity, fonts, 32, y, 80, 8, row ? String(row.score).padStart(9, '0') : '', color, false, {align: 'right'});
-      this.tableEntity.addEntity(score);
-      this.rowEntities.push(score);
-      var name = new SlidingTextEntity(this.tableEntity, fonts, 120, y, w-120, 8, row ? String(row.name) : '', color, false, {align: 'right', animation: 'pingPong', speed: 30});
+      var name = new SlidingTextEntity(this.tableEntity, fonts, c.nameX, y, c.nameWidth, 8, row ? String(row.name) : '', color, false, {align: 'left', animation: 'pingPong', speed: 30});
       this.tableEntity.addEntity(name);
       this.rowEntities.push(name);
       this.nameEntities.push(name);
+      var score = new TextEntity(this.tableEntity, fonts, w-4-c.scoreWidth, y, c.scoreWidth, 8, row ? String(row.score).padStart(7, '0') : '', color, false, {align: 'right'});
+      this.tableEntity.addEntity(score);
+      this.rowEntities.push(score);
     }
     if (original) {
-      // on the line of the CLOSE text: the button is the font's height plus
-      // 8, 2 px over the bottom edge, its text 4 px down
-      var note = new TextEntity(this.tableEntity, fonts, 0, h-fonts.charsHeight-8-2+4, w-60, 8,
+      // on the line of the CLOSE text
+      var note = new TextEntity(this.tableEntity, fonts, 4, h-4-12, w-4-48-12, 8,
         navigator.onLine ? 'TOP FIVE KILLERS OF 1988' : 'SYSTEM OFFLINE',
         ZXColor.brightRed, false, {});
       this.tableEntity.addEntity(note);
@@ -207,3 +214,6 @@ export class HallOfFameModel extends AbstractModel {
   } // loopModel
 
 } // HallOfFameModel
+
+/** the columns of the table on the inside of the frame, in pixels */
+HallOfFameModel.COLUMNS = {placeX: 4, placeWidth: 24, nameX: 36, nameWidth: 120, scoreWidth: 72};

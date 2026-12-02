@@ -100,8 +100,8 @@ export class AboutModel extends AbstractModel {
     // bright white on the black inside; the buttons in the panel's colours,
     // bright yellow on a blue bar
     this.aboutEntity.addEntity(new TextEntity(this.aboutEntity, this.app.fonts.aboutFonts8x8, 4, 5, w-8, buttonY-5-2, this.aboutText, ZXColor.brightWhite, false, {align: 'justify', textWrap: true, member: 'aboutText'}));
-    this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, 4, buttonY, 80, buttonHeight, 'MORE INFO', {id: 'openAboutURL'}, ['Enter', 'GamepadOK'], ZXColor.brightYellow, ZXColor.brightBlue, {align: 'center', topMargin: topMargin, cornerMask: AboutModel.BUTTON_CORNER}));
-    this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, w-4-48, buttonY, 48, buttonHeight, 'CLOSE', {id: 'closeAbout'}, ['Escape', 'GamepadExit'], ZXColor.brightYellow, ZXColor.brightBlue, {align: 'center', topMargin: topMargin, cornerMask: AboutModel.BUTTON_CORNER}));
+    this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, 4, buttonY, 80, buttonHeight, 'MORE INFO', {id: 'openAboutURL'}, ['Enter', 'GamepadOK'], ZXColor.brightYellow, ZXColor.brightBlue, {align: 'center', topMargin: topMargin, cornerMask: FrameEntity.BUTTON_CORNER}));
+    this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, w-4-48, buttonY, 48, buttonHeight, 'CLOSE', {id: 'closeAbout'}, ['Escape', 'GamepadExit'], ZXColor.brightYellow, ZXColor.brightBlue, {align: 'center', topMargin: topMargin, cornerMask: FrameEntity.BUTTON_CORNER}));
 
     this.fetchData('stats.db', false, {});
 
@@ -218,6 +218,3 @@ export class AboutModel extends AbstractModel {
   } // loopModel
 
 } // AboutModel
-
-/** the top left corner of the buttons, rounded (ButtonEntity cornerMask) */
-AboutModel.BUTTON_CORNER = ['---#', '-###', '-###', '####'];

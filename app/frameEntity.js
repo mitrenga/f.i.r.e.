@@ -77,5 +77,7 @@ export class FrameEntity extends AbstractEntity {
 
 } // FrameEntity
 
+/** the top left corner of the buttons that stand in the frame, rounded (ButtonEntity cornerMask) */
+FrameEntity.BUTTON_CORNER = ['---#', '-###', '-###', '####'];
 /** the attribute of the inside: black paper (ScreenComposer.frame leaves its bitmap empty) */
 FrameEntity.INSIDE_BLACK = 0x00;

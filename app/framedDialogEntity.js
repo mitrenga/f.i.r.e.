@@ -65,7 +65,7 @@ export class FramedDialogEntity extends FrameEntity {
         return;
       }
       if (child instanceof ButtonEntity) {
-        child.cornerMask = FramedDialogEntity.BUTTON_CORNER;
+        child.cornerMask = FrameEntity.BUTTON_CORNER;
       }
       this.roundButtons(child);
     });
@@ -115,6 +115,3 @@ export class FramedDialogEntity extends FrameEntity {
   } // handleEvent
 
 } // FramedDialogEntity
-
-/** the top left corner of the buttons, rounded (ButtonEntity cornerMask) */
-FramedDialogEntity.BUTTON_CORNER = ['---#', '-###', '-###', '####'];

@@ -190,10 +190,15 @@ export class MenuModel extends AbstractModel {
     this.soundsProperties = DialogTheme.mergeDeep(this.dialogProperties, {
       theme: {labelFont: 'aboutFonts8x8', buttonFont: 'gameFonts8x8', stepFont: 'gameFonts8x8'}
     });
+    // PLAYER NAME stands in the remake's frame too, in the fonts of ABOUT
+    // GAME: the prompt and the name in the font of A Day in the Life (the
+    // name as the hall of fame shows it), the buttons in the game's own. The
+    // keys of the keyboard keep the library's font of key caps
     this.playerNameProperties = DialogTheme.mergeDeep(this.dialogProperties, {
-      y: 24,
-      height: 152,
       theme: {
+        labelFont: 'aboutFonts8x8',
+        inputFont: 'aboutFonts8x8',
+        buttonFont: 'gameFonts8x8',
         inputBlockShift: 5,
         keyboardButtonsBkColor: ZXColor.brightWhite,
         keyboardButtonsShiftColor: ZXColor.brightYellow
@@ -456,7 +461,7 @@ export class MenuModel extends AbstractModel {
     switch (event.id) {
       case 'startGame':
         if (!this.app.playerName.length) {
-          this.openDialog('PLAYER NAME', (dialog) => new ZXPlayerNameEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, true, this.playerNameProperties), this.playerNameProperties);
+          this.openFramedDialog('PLAYER NAME', (dialog) => new ZXPlayerNameEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, true, this.playerNameProperties));
           return true;
         } else {
           if (this.app.inputEventsManager.needEventForAudio()) {
@@ -469,7 +474,7 @@ export class MenuModel extends AbstractModel {
         return true;
 
       case 'setPlayerName':
-        this.openDialog('PLAYER NAME', (dialog) => new ZXPlayerNameEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, false, this.playerNameProperties), this.playerNameProperties);
+        this.openFramedDialog('PLAYER NAME', (dialog) => new ZXPlayerNameEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, false, this.playerNameProperties));
         return true;
 
       case 'showHallOfFame':

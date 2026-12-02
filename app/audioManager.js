@@ -305,6 +305,20 @@ export class AudioManager extends AbstractAudioManager {
   } // writePass
 
   /**
+   * ★ The writes of one step of the player stepped **every frame**, as the
+   * original's menu steps it in its interrupt (`$EB2D`): step `n` is the
+   * frame `n` of the stream (the about screen plays the menu's tune so).
+   * @param {number} frame - The step counter.
+   * @param {Array} writes - `[[register, value], …]` in the original's order.
+   */
+  writeFrame(frame, writes) {
+    if (!writes || !writes.length) {
+      return;
+    }
+    this.writeChip('sounds', {frame: frame, writes: writes.map((write) => [0, write[0], write[1]])});
+  } // writeFrame
+
+  /**
    * ★ The sample of the SOUNDS dialog: **an effect of the game** — the one
    * of a collected bonus (8) — played by the original's player the way the
    * game plays it, a step every other frame, up to the step in which its

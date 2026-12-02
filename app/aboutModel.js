@@ -5,6 +5,7 @@ const { TextEntity } = await import('./svision/js/platform/canvas2D/textEntity.j
 const { ButtonEntity } = await import('./svision/js/platform/canvas2D/buttonEntity.js?ver='+window.srcVersion);
 const { ZXColor } = await import('./svision/js/platform/canvas2D/zx/zxColor.js?ver='+window.srcVersion);
 const { FrameEntity } = await import('./frameEntity.js?ver='+window.srcVersion);
+const { AyPlayer } = await import('./ayPlayer.js?ver='+window.srcVersion);
 const { GameAreaEntity } = await import('./gameAreaEntity.js?ver='+window.srcVersion);
 // begin code
 
@@ -12,7 +13,14 @@ const { GameAreaEntity } = await import('./gameAreaEntity.js?ver='+window.srcVer
  * ABOUT GAME as a screen of its own: the remake's frame round the whole
  * desktop with the title in its edge (frameEntity.js), the text in the font
  * of A Day in the Life and the buttons in the game's own font on its black
- * inside. Silent like the menu.
+ * inside.
+ *
+ * ★ The tune of the original's menu plays here (the remake's own menu is
+ * silent): the header 12 of the original's AY player (ayPlayer.js), stepped
+ * every frame as the original's menu steps it in its interrupt (`$EB2D`),
+ * into the chip of the bus `sounds` at the volume of the game's sounds. It
+ * plays only when the browser already lets the page sound — no gesture is
+ * asked for here.
  *
  * The title keeps the dialog's counter: five clicks on it show the game
  * statistics from the server, five more the system information, five more the
@@ -35,6 +43,11 @@ export class AboutModel extends AbstractModel {
     this.frameEntity = null;
     this.composer = null;
     this.title = 'ABOUT GAME';
+    // the tune: the player, when its clock started and the steps made
+    this.ayPlayer = null;
+    this.tuneStart = false;
+    this.tuneSteps = 0;
+    this.tuneFrame = 0;
     this.panelX = 8;
     this.panelY = 8;
     this.panelWidth = 30*8;
@@ -62,7 +75,7 @@ export class AboutModel extends AbstractModel {
 
     // the data files: at once from localStorage, or from the server when
     // they are missing there (R-062)
-    this.loadDataFiles(['global', 'screen'], (files, error) => this.initData(files, error));
+    this.loadDataFiles(['global', 'screen', 'music'], (files, error) => this.initData(files, error));
   } // init
 
   /**
@@ -104,6 +117,15 @@ export class AboutModel extends AbstractModel {
     this.aboutEntity.addEntity(new ButtonEntity(this.aboutEntity, fonts, w-4-48, buttonY, 48, buttonHeight, 'CLOSE', {id: 'closeAbout'}, ['Escape', 'GamepadExit'], ZXColor.brightYellow, ZXColor.brightBlue, {align: 'center', topMargin: topMargin, cornerMask: FrameEntity.BUTTON_CORNER}));
 
     this.fetchData('stats.db', false, {});
+
+    // ★ the tune of the original's menu: silence (`$C353`), then the song
+    var music = files ? this.loadDataFile('music') : null;
+    if (music && !this.app.inputEventsManager.needEventForAudio()) {
+      this.sendEvent(0, {id: 'openAudioBus', bus: 'sounds', options: {muted: this.app.muted.sounds}});
+      this.ayPlayer = new AyPlayer(music);
+      this.ayPlayer.silence();
+      this.ayPlayer.start(AboutModel.MENU_TUNE);
+    }
 
 
     this.app.stack.flashState = false;
@@ -207,8 +229,45 @@ export class AboutModel extends AbstractModel {
     return false;
   } // handleEvent
 
+  shutdown() {
+    super.shutdown();
+    this.sendEvent(0, {id: 'closeAllAudioBuses'});
+  } // shutdown
+
+  /**
+   * Steps the tune to where the original's interrupt would have it by now:
+   * a step every 20 ms, the pace of the bus `sounds`. After a stall (a tab
+   * in the background) the clock starts again rather than racing to catch
+   * up; the tune goes on from where it was.
+   * @param {number} timestamp - The model's clock, ms.
+   */
+  stepTune(timestamp) {
+    if (!this.ayPlayer) {
+      return;
+    }
+    if (this.tuneStart === false) {
+      this.tuneStart = timestamp;
+      this.tuneSteps = 0;
+    }
+    var due = Math.floor((timestamp-this.tuneStart)/AboutModel.TUNE_STEP_MS)+1;
+    var steps = due-this.tuneSteps;
+    if (steps > AboutModel.MAX_STEPS) {
+      this.tuneStart = timestamp;
+      this.tuneSteps = 1;
+      steps = 1;
+    } else {
+      this.tuneSteps = due;
+    }
+    for (var i = 0; i < steps; i++) {
+      this.ayPlayer.step();
+      this.app.audioManager.writeFrame(this.tuneFrame++, this.ayPlayer.take());
+    }
+  } // stepTune
+
   loopModel(timestamp) {
     super.loopModel(timestamp);
+
+    this.stepTune(timestamp);
 
     if (this.desktopEntity.modalEntity) {
       this.desktopEntity.modalEntity.loopEntity(timestamp);
@@ -218,3 +277,10 @@ export class AboutModel extends AbstractModel {
   } // loopModel
 
 } // AboutModel
+
+/** ★ the tune of the original's menu: the header 12 of the player's table (`$C83B`) */
+AboutModel.MENU_TUNE = 12;
+/** a step of the tune: a frame of the bus `sounds`, 50 a second */
+AboutModel.TUNE_STEP_MS = 20;
+/** the most steps of the tune made in one pass of the loop */
+AboutModel.MAX_STEPS = 10;

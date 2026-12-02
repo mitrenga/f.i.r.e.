@@ -152,7 +152,7 @@ export class HallOfFameModel extends AbstractModel {
     // the columns, 4 px from the frame on either side: the place flush
     // right in 24 px, the name from the left in 120 px — fifteen of the
     // font's widest letters — and the score flush right at the right edge
-    // in 72 px, at least seven digits of it
+    // in 72 px, nine digits as the game's panel and the end of a game show it
     var c = HallOfFameModel.COLUMNS;
     for (var i = 0; i < this.places.length; i++) {
       var y = 8+i*14;
@@ -165,7 +165,7 @@ export class HallOfFameModel extends AbstractModel {
       this.tableEntity.addEntity(name);
       this.rowEntities.push(name);
       this.nameEntities.push(name);
-      var score = new TextEntity(this.tableEntity, fonts, w-4-c.scoreWidth, y, c.scoreWidth, 8, row ? String(row.score).padStart(7, '0') : '', color, false, {align: 'right'});
+      var score = new TextEntity(this.tableEntity, fonts, w-4-c.scoreWidth, y, c.scoreWidth, 8, row ? String(row.score).padStart(9, '0') : '', color, false, {align: 'right'});
       this.tableEntity.addEntity(score);
       this.rowEntities.push(score);
     }

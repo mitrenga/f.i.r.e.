@@ -333,10 +333,17 @@ export class GameApp extends AbstractApp {
         this.model = new GameModel(this);
         break;
       case 'GameOverModel':
-      case 'GameExitModel':
-        // the game is over either way: lost, or left through EXIT GAME; the
-        // score is stored in both cases (R-049, as manicminer / booty)
+        // the game is lost: the original's end of a game, which stores the score
         this.model = new GameOverModel(this, 'MenuModel');
+        break;
+      case 'GameExitModel':
+        // ★ the game is left — EXIT GAME of the pause panel (the original's
+        // `Q` in its pause), or the original's own leaving for the menu
+        // (`$EFC0`): straight to the menu, with no end of a game and no
+        // table, as in the original. The score is stored all the same
+        // (R-049, as manicminer / booty)
+        this.storeScore();
+        this.model = new MenuModel(this, selectionItem);
         break;
       case 'TapeLoadingModel':
         this.model = new TapeLoadingModel(this);
@@ -368,6 +375,23 @@ export class GameApp extends AbstractApp {
     this.lives = (this.globalData && this.globalData.lives) || 3;
     this.setModel('GameModel');
   } // startGame
+
+  /**
+   * Stores the score of a game that was left in the hall of fame on the
+   * server, with no model waiting for the answer (GameOverModel stores the
+   * score of a game that was lost itself).
+   */
+  storeScore() {
+    if (!this.score) {
+      return;
+    }
+    var receiver = {
+      id: 'GameExit',
+      setData: (data) => { this.hiScore = Math.max(this.hiScore || 0, Number(data.data.hiScore) || 0); },
+      errorData: () => {}
+    };
+    receiver.fetchDataId = this.fetchData('saveGame.db', false, {name: this.playerName, score: this.score}, receiver);
+  } // storeScore
 
   /**
    * Puts the glyphs of the game's font (data/screen.json, `$6C60 + 8 × code`)

@@ -22,6 +22,9 @@ Vstup je paměť na vstupu do hry `$EA60` z kazety na 128K
   `1` + 1 B atribut, `$` konec)
 - **běžící text** `$7060`–`$77E7` (konec `$`) a fáze čítače `($EF68)`, se
   kterou přerušení menu začíná
+- **konec hry** `$E7EE`: proud `GAME OVER!` (`$C2F3`), běžící text konce hry
+  (`$C236`), proud `TOP FIVE KILLERS:` (`$C2D4`) a pět adres řádků tabulky
+  (`$C2E9`)
 
 ★ Běžící text jde do dat **celý, jak je v originálu**, včetně autorovy
 tehdejší adresy a telefonu (operátor 2026-12-02: věrnost předloze,
@@ -42,6 +45,11 @@ PANEL_TABLE = PANEL_HEADER + 0x12A  # ★ `$68C7`: LD DE,$012A
 MENU = 0xEBC0                       # ★ `$EABC`
 SCROLL = 0x7060                     # ★ `$EB9F`
 SCROLL_PHASE = 0xEF68               # ★ `$EB4B`: čítač snímků mezi znaky
+# konec hry `$E7EE` (disasm_notes.md §11)
+OVER_TITLE = 0xC2F3                 # ★ `$E7F1`: proud `GAME OVER!`
+OVER_SCROLL = 0xC236                # ★ `$E80C`: běžící text konce hry
+OVER_HEADING = 0xC2D4               # ★ `$E870`: proud `TOP FIVE KILLERS:`
+OVER_ROWS = 0xC2E9                  # ★ `$E876`: pět adres řádků tabulky
 
 
 def memory():
@@ -55,23 +63,23 @@ def b64(data):
     return base64.b64encode(bytes(data)).decode('ascii')
 
 
-def menu_stream(mem):
-    """Proud tisku `$EC70` od MENU po koncový `$` včetně."""
-    i = MENU
+def menu_stream(mem, start=MENU):
+    """Proud tisku `$EC70` od `start` po koncový `$` včetně."""
+    i = start
     while True:
         c = mem[i]
         i += 1
         if c == 0x24:
-            return mem[MENU:i]
+            return mem[start:i]
         if c == 0:
             i += 2
         elif c == 1:
             i += 1
 
 
-def scroll_text(mem):
-    end = mem.index(b'$', SCROLL)
-    return mem[SCROLL:end].decode('ascii')
+def scroll_text(mem, start=SCROLL):
+    end = mem.index(b'$', start)
+    return mem[start:end].decode('ascii')
 
 
 def main():
@@ -95,6 +103,11 @@ def main():
                   'images': b64(mem[PANEL_TABLE:panel_end])},
         'menu': b64(stream),
         'scroll': {'text': text, 'phase': mem[SCROLL_PHASE]},
+        'over': {'title': b64(menu_stream(mem, OVER_TITLE)),
+                 'scroll': scroll_text(mem, OVER_SCROLL),
+                 'heading': b64(menu_stream(mem, OVER_HEADING)),
+                 'rows': [mem[OVER_ROWS + 2 * i] | (mem[OVER_ROWS + 2 * i + 1] << 8)
+                          for i in range(5)]},
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.dst)), exist_ok=True)
     with open(args.dst, 'w') as f:

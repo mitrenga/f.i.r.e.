@@ -6,7 +6,7 @@ podklad, ale ruční práce. Vstupem je paměť na vstupu do hry z kazety na 128
 
 | soubor | co v něm je | vyrábí |
 |---|---|---|
-| `screen.json` | font hry (98 znaků od kódu `$1E`), logo `FIRE` (2048 B horní třetiny), **zabalený panel** (hlavička + obraz rozbalovače `$68B6`), proud textů menu a běžící text s fází čítače | `tools/dumpscreen.py` |
+| `screen.json` | font hry (98 znaků od kódu `$1E`), logo `FIRE` (2048 B horní třetiny), **zabalený panel** (hlavička + obraz rozbalovače `$68B6`), proud textů menu a běžící text s fází čítače; texty konce hry `over` (`GAME OVER!`, běžící text, `TOP FIVE KILLERS:` a adresy pěti řádků tabulky) | `tools/dumpscreen.py` |
 | `sprites.json` | sprity hry: 82 velkých 24×16 (`$81C0`, kus 48 B) a 7 malých 16×8 (`$8000`, kus 16 B), **všechny čtyři kusy každého** v pořadí bajtů, v jakém je bere kreslicí rutina `$FA88` | `tools/dumpsprites.py` |
 | `global.json` | výchozí stav: životy (operand `$ECAD`), šest kláves originálu (`$FB59`), zprávy řádku `Message:` – start života, výbava, konec štítu, smrt, zásah s cheatem (operandy `LD HL,nn` v kódu), tabulka `TOP FIVE KILLERS` (`$C307`) | `tools/mkglobal.py` |
 | `levels.json` | **data pravidel**: tabulka 72 druhů nepřátel s drahami a skript čtyř úrovní – jeden úsek paměti `$DA6A`–`$E799` (3376 B, base64) s adresou začátku, protože ukazatele v něm míří do paměti originálu a dráhy se sdílejí; k tomu začátky úrovní a operandy bosse (100 zásahů, 5000 bodů) | `tools/dumplevels.py` |

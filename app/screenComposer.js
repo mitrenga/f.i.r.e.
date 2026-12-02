@@ -84,6 +84,9 @@ export class ScreenComposer {
     this.menuStream = ScreenUnpacker.base64(data.menu);
     this.scrollText = data.scroll.text;
     this.scrollPhase = data.scroll.phase;
+    // the end of a game (gameOver, topFive); older data have none
+    this.over = data.over ? {title: ScreenUnpacker.base64(data.over.title), scroll: data.over.scroll,
+                             heading: ScreenUnpacker.base64(data.over.heading), rows: data.over.rows} : null;
     // the panel does not change, so it is unpacked once
     this.panelWrites = ScreenUnpacker.unpack(this.panelHeader, this.panelImages);
     // the remake's own label over it, if any (remakePauseLabel)
@@ -429,6 +432,11 @@ export class ScreenComposer {
       return;
     }
     if (scroll.pointer >= scroll.text.length) {
+      // ★ `$EB5D`: the end of any text goes on with the menu's (`$7060`) —
+      // `wrap` of a text that is not the menu's own (gameOver)
+      if (scroll.wrap !== undefined) {
+        scroll.text = scroll.wrap;
+      }
       scroll.pointer = 0;
     }
     var code = scroll.text.charCodeAt(scroll.pointer++);
@@ -437,6 +445,67 @@ export class ScreenComposer {
     this.printChar(screen, code);
     this.cursor = cursor;
   } // menuInterrupt
+
+  // -------------------------------------------------------- the end of a game
+
+  /**
+   * ★ `$E7EE`-`$E80F`: the end of a game. The play area and row 16 wiped
+   * (`$EC3D`) under the panel the game leaves with its score, `GAME OVER!`
+   * in the middle of row 8, bright yellow (`$C2F3`), and the menu's
+   * interrupt back (`$EB93`) with the text `OH DEAR! IT SEEMS THAT YOU ARE
+   * A LITTLE BIT DEAD!!!` (`$C236`), after which the interrupt goes on with
+   * the menu's own.
+   * @param {Uint8Array} screen - The video memory.
+   * @param {number} score - The score, shown as nine digits in the panel.
+   * @returns {Object} The state of the scrolling message for {@link menuInterrupt}.
+   */
+  gameOver(screen, score) {
+    this.panel(screen);
+    this.clearPlayArea(screen);
+    this.printAt(screen, ScreenComposer.SCORE_ADDRESS, String(score || 0).padStart(9, '0').slice(-9));
+    this.print(screen, this.over.title);
+    var scroll = this.newScroll(this.over.scroll);
+    scroll.wrap = this.scrollText;
+    return scroll;
+  } // gameOver
+
+  /**
+   * ★ `$E86D`-`$E873`: the table's screen — the two upper thirds wiped,
+   * their attributes bright cyan on black (`$C16E`), and `TOP FIVE KILLERS:`
+   * on row 1 (`$C2D4`) in the attribute `GAME OVER!` left behind, bright
+   * yellow. The five rows of the table go to {@link topFiveRows}.
+   * @param {Uint8Array} screen - The video memory.
+   */
+  topFive(screen) {
+    screen.fill(0, 0, 0x1000);
+    screen.fill(0x45, 0x1800, 0x1800+0x200);
+    this.attribute = 0x46;
+    this.print(screen, this.over.heading);
+  } // topFive
+
+  /**
+   * ★ `$C2E9`: the character rows of the five places of the table.
+   * @returns {number[]} The rows, 0-23.
+   */
+  topFiveRows() {
+    return this.over.rows.map((address) => ((address >> 8) & 0x18) | ((address >> 5) & 0x07));
+  } // topFiveRows
+
+  /**
+   * ★ `$E89E`-`$E8BA`: a frame of the colours that run up the table while
+   * it waits for a key — the counter `($5B00)` a step on, row 15 filled with
+   * it (`AND $47`: the eight inks, bright every other 64 frames) and the
+   * attributes of rows 1-15 moved a row up.
+   * @param {Uint8Array} screen - The video memory.
+   * @param {number} counter - The counter before the frame.
+   * @returns {number} The counter after it.
+   */
+  rotateColours(screen, counter) {
+    counter = (counter+1) & 0xFF;
+    screen.fill(counter & 0x47, 0x1800+15*32, 0x1800+16*32);
+    screen.copyWithin(0x1800, 0x1800+32, 0x1800+32+0x1E0);
+    return counter;
+  } // rotateColours
 
   /**
    * ★ `$ECAA`-`$ECD6`: the start of a game on a screen that already has the

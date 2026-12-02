@@ -20,7 +20,8 @@ const { GameAreaEntity } = await import('./gameAreaEntity.js?ver='+window.srcVer
  * every frame as the original's menu steps it in its interrupt (`$EB2D`),
  * into the chip of the bus `sounds` at the volume of the game's sounds. It
  * plays only when the browser already lets the page sound — no gesture is
- * asked for here.
+ * asked for here. When the window stops being the one in use ('blurWindow')
+ * the screen goes back to the menu as on Escape.
  *
  * The title keeps the dialog's counter: five clicks on it show the game
  * statistics from the server, five more the system information, five more the
@@ -200,6 +201,9 @@ export class AboutModel extends AbstractModel {
         this.sendEvent(330, {id: 'changeFlashState'});
         return true;
 
+      case 'blurWindow':
+        // the window is no longer the one being used: the screen ends as on
+        // Escape, so its tune does not go on playing behind another window
       case 'closeAbout':
         this.app.setModel('MenuModel');
         return true;

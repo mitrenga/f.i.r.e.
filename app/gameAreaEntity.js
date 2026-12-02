@@ -40,6 +40,9 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
     this.renderer = null;
     // the text being typed into the message field or wiped from it (stepMessage)
     this.messageRun = null;
+    // ? the counter of the colours of the table (`($5B00)`): the original has
+    // what its loader left there, the remake starts at zero
+    this.colourCounter = 0;
   } // constructor
 
   /**
@@ -227,6 +230,38 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
     }
     this.invalidate();
   } // stepMessage
+
+  /**
+   * The screen of the end of a game (ScreenComposer.gameOver); stepMenu
+   * steps its scrolling message.
+   * @param {number} score - The score.
+   */
+  showGameOver(score) {
+    this.scroll = this.composer.gameOver(this.videoRAM.bytes, score);
+    this.invalidate();
+  } // showGameOver
+
+  /** The table's screen with its heading (ScreenComposer.topFive). */
+  showTopFive() {
+    this.composer.topFive(this.videoRAM.bytes);
+    this.colourCounter = 0;
+    this.invalidate();
+  } // showTopFive
+
+  /** A frame of the colours running up the table (ScreenComposer.rotateColours). */
+  rotateColours() {
+    this.colourCounter = this.composer.rotateColours(this.videoRAM.bytes, this.colourCounter);
+    this.invalidate();
+  } // rotateColours
+
+  /**
+   * The attribute of a character row's first cell.
+   * @param {number} row - 0-23.
+   * @returns {number} The attribute.
+   */
+  rowAttribute(row) {
+    return this.videoRAM.bytes[0x1800+row*32];
+  } // rowAttribute
 
   /**
    * The game screen at the start of a game (ScreenComposer.game).

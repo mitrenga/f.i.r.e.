@@ -15,5 +15,4 @@ podklad, ale ruční práce. Vstupem je paměť na vstupu do hry z kazety na 128
 | `loading.json` | blok `SCREEN` tak, jak leží na pásce (rutina + zabalený úvodní obrázek, invertované), stránka `$FC00` paměti zavaděče ARNOLD (stav odpočtu, font číslic) a jeho nápis | `tools/mktape.py` |
 
 Co v datech **není**: BASIC s ochranou a program `FIRE CODE` (LOAD TAPE je
-hraje jako šum) a tehdejší adresa a telefon autora z běžícího textu
-(`tools/dumpscreen.py` je vystřihuje, dokud operátor nerozhodne jinak).
+hraje jako šum). Běžící text menu je celý, jak je v originálu.

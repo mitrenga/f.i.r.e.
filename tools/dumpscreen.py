@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Z programu vytáhne, z čeho se skládá obrazovka menu: `data/screen.json`.
 
-    ./tools/mksnapshot.sh && ./tools/dumpscreen.py [--with-address] [data/screen.json]
+    ./tools/mksnapshot.sh && ./tools/dumpscreen.py [data/screen.json]
 
 Vstup je paměť na vstupu do hry `$EA60` z kazety na 128K
 (`build/fire128.bin`). Co se bere (`sources/docs/disasm_notes.md` §2):
@@ -23,12 +23,11 @@ Vstup je paměť na vstupu do hry `$EA60` z kazety na 128K
 - **běžící text** `$7060`–`$77E7` (konec `$`) a fáze čítače `($EF68)`, se
   kterou přerušení menu začíná
 
-★ Běžící text nese **tehdejší adresu a telefon autora**. Bez rozhodnutí
-operátora se do remaku nepřebírají (`ZADANI.md` §10), takže se z textu
-vystřihnou (`ADDRESS_AT`, polohou – údaj v nástroji není); `--with-address` je nechá. `tools/matchscreen.mjs`
-měří běžící text s textem originálu z paměti, ne s tímhle výstřižkem.
+★ Běžící text jde do dat **celý, jak je v originálu**, včetně autorovy
+tehdejší adresy a telefonu (operátor 2026-12-02: věrnost předloze,
+`ZADANI.md` §10).
 """
-import argparse, base64, hashlib, json, os, sys
+import argparse, base64, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -43,10 +42,6 @@ PANEL_TABLE = PANEL_HEADER + 0x12A  # ★ `$68C7`: LD DE,$012A
 MENU = 0xEBC0                       # ★ `$EABC`
 SCROLL = 0x7060                     # ★ `$EB9F`
 SCROLL_PHASE = 0xEF68               # ★ `$EB4B`: čítač snímků mezi znaky
-# ★ osobní údaj autora z roku 1988 v běžícím textu (ZADANI.md §10)
-# poloha výstřižku v textu a otisk – údaj sám tady napsaný není
-ADDRESS_AT, ADDRESS_LEN = 135, 63
-ADDRESS_SHA1 = '64ef29924e7dfb741cbe14e5d686636b0fd8ebef'
 
 
 def memory():
@@ -83,8 +78,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('dst', nargs='?', default=os.path.join(L.ROOT, 'data', 'screen.json'))
-    ap.add_argument('--with-address', action='store_true',
-                    help='nechat v bezicim textu adresu a telefon autora')
     args = ap.parse_args()
     mem = memory()
 
@@ -92,11 +85,6 @@ def main():
     # ★ `$68D1`: další obraz je na (adresa horního bajtu délky) + délka
     panel_end = PANEL_TABLE + 1 + length
     text = scroll_text(mem)
-    if not args.with_address:
-        cut = text[ADDRESS_AT:ADDRESS_AT + ADDRESS_LEN]
-        if hashlib.sha1(cut.encode('ascii')).hexdigest() != ADDRESS_SHA1:
-            raise SystemExit('v bezicim textu neni ocekavana adresa - zkontrolovat ADDRESS_AT')
-        text = text[:ADDRESS_AT] + text[ADDRESS_AT + ADDRESS_LEN:]
     stream = menu_stream(mem)
 
     result = {
@@ -106,8 +94,7 @@ def main():
         'panel': {'header': list(mem[PANEL_HEADER:PANEL_HEADER + 4]),
                   'images': b64(mem[PANEL_TABLE:panel_end])},
         'menu': b64(stream),
-        'scroll': {'text': text, 'phase': mem[SCROLL_PHASE],
-                   'address': bool(args.with_address)},
+        'scroll': {'text': text, 'phase': mem[SCROLL_PHASE]},
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.dst)), exist_ok=True)
     with open(args.dst, 'w') as f:
@@ -121,9 +108,7 @@ def main():
           % (PANEL_TABLE, panel_end - 1, panel_end - PANEL_TABLE,
              ' '.join('%02X' % b for b in mem[PANEL_HEADER:PANEL_HEADER + 4])))
     print('menu   $%04X-$%04X  %d B proudu tisku' % (MENU, MENU + len(stream) - 1, len(stream)))
-    print('text   $%04X  %d znaku%s, faze %d'
-          % (SCROLL, len(text), '' if args.with_address else ' (bez adresy a telefonu)',
-             mem[SCROLL_PHASE]))
+    print('text   $%04X  %d znaku, faze %d' % (SCROLL, len(text), mem[SCROLL_PHASE]))
     print('-> %s' % args.dst)
 
 

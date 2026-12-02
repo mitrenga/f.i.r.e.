@@ -12,10 +12,8 @@
  * videopaměť originálu na konci každé obsluhy; porovnává se **všech 6912
  * bajtů** po každé obsluze, od které je menu celé.
  *
- * ★ Běžící text se měří s **textem originálu** (z paměti, `build/ref/menu.json`),
- * ne s textem v `data/screen.json`: z toho je vystřižená tehdejší adresa
- * a telefon autora (`ZADANI.md` §10, `tools/dumpscreen.py`). Že se data liší
- * jen tím výstřižkem, je kontrola navíc.
+ * ★ Běžící text se měří s **textem originálu** (z paměti, `build/ref/menu.json`);
+ * že je text v `data/screen.json` týž, je kontrola navíc.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,8 +25,6 @@ await import(path.join(ROOT, 'app/svision/tools/nodeEnv.mjs'));
 const { ScreenComposer } = await import(path.join(ROOT, 'app/screenComposer.js'));
 
 const verbose = process.argv.includes('--verbose');
-// ★ co `tools/dumpscreen.py` z běžícího textu vystřihuje (poloha – údaj sám tu není)
-const ADDRESS_AT = 135, ADDRESS_LEN = 63;
 
 let checks = 0, diffs = 0;
 
@@ -46,12 +42,12 @@ function main() {
   const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'build/ref/menu.json'), 'utf8'));
   const ref = fs.readFileSync(path.join(ROOT, 'build/ref/menu.bin'));
 
-  // --- data: the scrolling text is the original's, less the address
+  // --- data: the scrolling text is the original's
   checks++;
-  const expected = data.scroll.address ? meta.text : meta.text.slice(0, ADDRESS_AT)+meta.text.slice(ADDRESS_AT+ADDRESS_LEN);
+  const expected = meta.text;
   if (data.scroll.text !== expected) {
     diffs++;
-    console.log('data/screen.json: běžící text není text originálu (bez adresy)');
+    console.log('data/screen.json: běžící text není text originálu');
   }
   checks++;
   if (data.scroll.phase !== meta.startPhase) {

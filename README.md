@@ -118,8 +118,8 @@ Regenerating or verifying the data needs the original tape image, which is
 copyrighted and **not part of this repository**. It goes to
 `sources/tape/F.I.R.E. (1988)(Ultrasoft)[128K].tzx` (45 944 bytes, SHA1
 `15e745af…`). The program itself and the BASIC loader with its protection are
-not in the data: LOAD TAPE plays them as noise. Neither is the author's
-address of 1988 from the scrolling message of the menu. The tools need
+not in the data: LOAD TAPE plays them as noise. The scrolling
+message of the menu is the original's of 1988, word for word. The tools need
 Python 3 with the SkoolKit vendored in svision, and Node.js for the `*.mjs`
 tools, which load the game's own code from `app/`.
 

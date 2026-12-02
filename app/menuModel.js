@@ -280,7 +280,7 @@ export class MenuModel extends AbstractModel {
     // right column; a button, because a newer version on the server turns it
     // into UPGRADE !
     var cell = this.menuItems.length;
-    this.versionEntity = new ButtonEntity(this.desktopEntity, o.fonts, this.menuEntity.itemX(cell), MenuModel.MENU_Y+this.menuEntity.itemY(cell), this.menuEntity.options.itemWidth, o.itemHeight, 'v'+this.app.version, {id: 'upgradeApp'}, [], this.valueColor, false, {align: 'center', topMargin: o.t1TopMargin});
+    this.versionEntity = new ButtonEntity(this.desktopEntity, o.fonts, this.menuEntity.itemX(cell), MenuModel.MENU_Y+this.menuEntity.itemY(cell), this.menuEntity.options.itemWidth, o.itemHeight, 'v'+this.app.version, {id: 'upgradeApp'}, [], ZXColor.brightWhite, false, {align: 'center', topMargin: o.t1TopMargin});
     this.desktopEntity.addEntity(this.versionEntity);
     // suppress the hover/click colors resolved in init(), so the button always
     // looks like plain text
@@ -454,7 +454,7 @@ export class MenuModel extends AbstractModel {
       this.versionEntity.setPenColor(ZXColor.brightRed);
     } else {
       this.versionEntity.setText('v'+this.app.version);
-      this.versionEntity.setPenColor(this.valueColor);
+      this.versionEntity.setPenColor(ZXColor.brightWhite);
     }
   } // showVersion
 

@@ -95,8 +95,45 @@ export class GameApp extends AbstractApp {
     // its letters are bold, so they stand a pixel apart (the ROM font's two
     // would spread them), and a pixel is between the rows of a wrapped text
     this.fonts.aboutFonts8x8.setFontsData(GameApp.ABOUT_FONT);
-    // the font has no š: its s with a caron in the two lines above it
+    // the font has no Czech letters: its small letters with a caron or an
+    // acute in the two lines above them, a pixel thick (there is no room for
+    // more); ů has its ring in three lines and the u under it a line shorter.
+    // The capitals fill their six lines, so the mark cuts into them: the
+    // letter is a line shorter (five lines, the ring's U four) under a mark
+    // two pixels thick, as bold as the capitals are
     this.fonts.aboutFonts8x8.addGlyphs('š', '28103860380C7800');
+    this.fonts.aboutFonts8x8.addGlyphs('ěčřžýáíéúů',
+      '2810386C78603C00'+
+      '14081C3030301C00'+
+      '14081C3030303000'+
+      '14087E0C18307E00'+
+      '08106C6C6C3C0C38'+
+      '0810380C3C6C3C00'+
+      '0810003818183C00'+
+      '0810386C78603C00'+
+      '08106C6C6C6C3800'+
+      '1028106C6C6C3800');
+    // ď and ť have their mark beside the letter, as in print
+    this.fonts.aboutFonts8x8.addGlyphs('ďťňĎŤŇ',
+      '000D0D3C6C6C3C00'+
+      '00193D1818180C00'+
+      '2810786C6C6C6C00'+
+      '4830786466647800'+
+      '4830FE3030303000'+
+      '241866766E666600');
+    this.fonts.aboutFonts8x8.addGlyphs('óÓ', '0810386C6C6C3800'+'0C183C6666663C00');
+    this.fonts.aboutFonts8x8.addGlyphs('ŠĚČŘŽÝÁÍÉÚŮ',
+      '24183C603C063C00'+
+      '24187E607C607E00'+
+      '24183C6260623C00'+
+      '24187C667C666200'+
+      '4830FE0C1830FE00'+
+      '0C18C3663C181800'+
+      '0C183C667E666600'+
+      '0C187E1818187E00'+
+      '0C187E607C607E00'+
+      '0C18666666663C00'+
+      '1824186666663C00');
     this.fonts.aboutFonts8x8.charsSpacing = 1;
     this.fonts.aboutFonts8x8.lineSpacing = 1;
     // a hard space: as wide as the normal one, but a row neither breaks at it

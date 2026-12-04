@@ -8,9 +8,9 @@
 
 `poster.png` is also the Open Graph image of `index.php`.
 
-`app-icon.svg` (supplied by the operator, 2026-12-04) is the letter `F` of
-the game's `FIRE` logo as vector paths along its pixel grid, centred on a
-dark grey 1024 × 1024 canvas. The PNG set and the favicon are made from it by the library's tools,
+`app-icon.svg` (supplied by the operator, 2026-12-04) is two dithered
+spheres, a small green one in front of a large magenta one, on a dark grey
+1024 × 1024 canvas. The PNG set and the favicon are made from it by the library's tools,
 run in this directory:
 
 - `../app/svision/tools/make-app-icons` — `app-icon.svg` → PNG set

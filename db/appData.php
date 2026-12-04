@@ -13,7 +13,14 @@ class DataCommand {
   //               (tools/dumpsprites.py)
   // - `tape`    – šest bloků kazety, jak znějí, a tři hlavičky (tools/mktape.py)
   // - `loading` – blok SCREEN z kazety a data zavaděče ARNOLD (tools/mktape.py)
-  var $files = ['global', 'screen', 'sprites', 'tape', 'loading'];
+  // - `levels`  – druhy nepřátel, jejich dráhy a skript úrovní (tools/dumplevels.py)
+  // - `music`   – data přehrávače AY (tools/dumpmusic.py)
+  //
+  // Musí tu být **každý** soubor, který si některý model bere přes
+  // loadDataFiles(): co tu chybí, není v localStorage a model si to pokaždé
+  // stahuje zvlášť (`dataFiles.data`) – a kde ten požadavek neprojde, aplikace
+  // skončí chybou (ostrý server 2026-12-04: `levels` a `music` tu chyběly).
+  var $files = ['global', 'screen', 'sprites', 'tape', 'loading', 'levels', 'music'];
 
   public function execute($postData) {
     $result = [];
